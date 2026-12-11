@@ -17,6 +17,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
 import java.util.List;
 
 @Configuration
@@ -34,9 +35,15 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+
                         .requestMatchers(HttpMethod.POST, "/exercicios/**").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/exercicios/**").authenticated()
                         .requestMatchers(HttpMethod.DELETE, "/exercicios/**").authenticated()
+
+                        .requestMatchers(HttpMethod.POST, "/exercicios-dia/**").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/exercicios-dia/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/exercicios-dia/**").authenticated()
+
                         .anyRequest().permitAll()
                 )
                 .httpBasic(Customizer.withDefaults());
@@ -76,5 +83,4 @@ public class SecurityConfig {
 
         return source;
     }
-
 }
