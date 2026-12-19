@@ -29,9 +29,10 @@ API REST desenvolvida em **Java 17 com Spring Boot** para gerenciamento de exerc
 |---|---|---|
 | **CRUD** | Exercícios | Cadastro, consulta, atualização e exclusão de exercícios. |
 | **Relacionamentos** | Treinos | Associação entre treinos e exercícios. |
+| **Organização** | Dias da semana | Associação de exercícios aos dias da semana. |
 | **Acompanhamento** | Registros | Data, séries, repetições e carga dos exercícios realizados. |
 | **Segurança** | HTTP Basic | Proteção das operações de escrita com credenciais de ambiente. |
-| **Integração** | CORS | Comunicação preparada para um frontend local. |
+| **Integração** | API REST | Comunicação com o aplicativo Android. |
 
 ## Visão geral
 
@@ -40,11 +41,13 @@ A API disponibiliza recursos HTTP para:
 - cadastrar, consultar, atualizar e excluir exercícios;
 - cadastrar e consultar treinos;
 - associar exercícios a treinos;
+- organizar exercícios nos dias da semana;
+- impedir associações duplicadas do mesmo exercício no mesmo dia;
 - registrar a execução de exercícios, incluindo data, séries, repetições e carga;
 - validar os campos obrigatórios do exercício;
 - tratar recursos inexistentes com respostas HTTP adequadas;
 - proteger operações de criação, atualização e exclusão de exercícios com HTTP Basic;
-- aceitar requisições CORS provenientes de um frontend local em `http://localhost:3000`.
+- permitir a integração com aplicações clientes por meio de requisições HTTP.
 
 ## Tecnologias
 
@@ -101,7 +104,7 @@ O usuário pode ser alterado diretamente em `src/main/resources/application.prop
 A aplicação precisa das três variáveis abaixo para iniciar:
 
 | Variável | Obrigatória | Finalidade |
-|---|---:|---|
+|---|---|---|
 | `DB_PASSWORD` | Sim | Senha do usuário MySQL configurado na aplicação |
 | `SECURITY_USERNAME` | Sim | Usuário da autenticação HTTP Basic |
 | `SECURITY_PASSWORD` | Sim | Senha da autenticação HTTP Basic |
@@ -205,6 +208,30 @@ Este é o recurso principal do CRUD. As consultas são públicas; as operações
 | `POST` | `/treino-exercicios` | Associa um exercício a um treino | Não |
 | `DELETE` | `/treino-exercicios/{id}` | Exclui uma associação | Não |
 
+### Associação de exercícios aos dias da semana
+
+A API permite organizar os exercícios de acordo com os dias da semana, facilitando o planejamento da rotina de treinos.
+
+Cada associação relaciona um exercício cadastrado a um dia específico.
+
+| Método | Endpoint | Descrição |
+|---|---|---|
+| `GET` | `/exercicios-dia/{diaSemana}` | Consulta os exercícios associados a um dia |
+| `POST` | `/exercicios-dia` | Associa um exercício a um dia da semana |
+| `DELETE` | `/exercicios-dia/{id}` | Remove uma associação |
+
+Os dias da semana são representados pelos seguintes valores:
+
+- `SEGUNDA`
+- `TERCA`
+- `QUARTA`
+- `QUINTA`
+- `SEXTA`
+- `SABADO`
+- `DOMINGO`
+
+A API impede a associação duplicada do mesmo exercício ao mesmo dia, retornando `409 Conflict` quando essa situação ocorre.
+
 ### Registros de treino
 
 | Método | Endpoint | Descrição | Autenticação |
@@ -219,7 +246,7 @@ Este é o recurso principal do CRUD. As consultas são públicas; as operações
 Campos disponíveis:
 
 | Campo | Tipo | Obrigatório | Descrição |
-|---|---|---:|---|
+|---|---|---|---|
 | `id` | `Long` | Gerado | Identificador do exercício |
 | `nome` | `String` | Sim | Nome do exercício |
 | `grupoMuscular` | `String` | Sim | Grupo muscular trabalhado |
@@ -306,13 +333,14 @@ Quando um exercício não é encontrado, o serviço lança `RecursoNaoEncontrado
 Principais respostas:
 
 | Status | Significado |
-|---:|---|
+|---|---|
 | `200 OK` | Consulta ou atualização concluída |
 | `201 Created` | Exercício criado |
 | `204 No Content` | Exercício excluído |
 | `400 Bad Request` | Dados inválidos ou campos obrigatórios ausentes |
 | `401 Unauthorized` | Autenticação ausente ou inválida |
 | `404 Not Found` | Recurso não encontrado |
+| `409 Conflict` | Associação duplicada de exercício no mesmo dia |
 
 ## CORS
 
@@ -369,11 +397,27 @@ Para executar os testes automatizados disponíveis no projeto:
 - em produção, considere substituir o usuário em memória por autenticação persistida ou tokens;
 - restrinja as origens CORS ao domínio real do frontend.
 
+## Aplicativo Android
+
+O backend também é utilizado pelo aplicativo mobile **Treinos**, desenvolvido em Kotlin com Jetpack Compose.
+
+O aplicativo permite consultar e cadastrar exercícios, visualizar detalhes e organizar os exercícios nos dias da semana.
+
+Repositório do aplicativo:
+
+https://github.com/izabelaxavier/treinos-android
+
+## Protótipo no Figma
+
+O protótipo das interfaces do aplicativo foi desenvolvido no Figma:
+
+https://www.figma.com/proto/tJl6296QTac8LmalZIQwRo/Treinos-%E2%80%94-Prot%C3%B3tipo-Mobile?node-id=0-1&t=44SCmmsz5dAmSVkZ-1
+
 ## Repositório
 
-O código-fonte está disponível em:
+O código-fonte do backend está disponível em:
 
-<https://github.com/izabelaxavier/treinos-api>
+https://github.com/izabelaxavier/treinos-api
 
 ## Licença
 
